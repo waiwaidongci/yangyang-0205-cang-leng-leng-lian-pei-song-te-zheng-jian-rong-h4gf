@@ -1,0 +1,123 @@
+{
+  "lane": {
+    "lane": "CHILL-5",
+    "region": "滨东仓",
+    "cargo": "fresh tofu",
+    "min_c": 0,
+    "max_c": 6
+  },
+  "probes": [
+    {
+      "probe": "TP-1",
+      "lane": "CHILL-5",
+      "metric": "temperature",
+      "priority": 1,
+      "mount": "near loading fin",
+      "record": "S-101"
+    },
+    {
+      "probe": "TP-2",
+      "lane": "CHILL-5",
+      "metric": "temperature",
+      "priority": 2,
+      "mount": "rear corner",
+      "record": "S-103"
+    },
+    {
+      "probe": "DR-1",
+      "lane": "CHILL-5",
+      "metric": "door_count",
+      "priority": 1,
+      "mount": "rear lock",
+      "record": "S-104"
+    }
+  ],
+  "packets": [
+    {
+      "probe": "TP-1",
+      "sequence": 1,
+      "observed": 79,
+      "arrived": 80,
+      "calibration": 1,
+      "reading": 39.2,
+      "unit": "F"
+    },
+    {
+      "probe": "TP-1",
+      "sequence": 2,
+      "observed": 82,
+      "arrived": 83,
+      "calibration": 1,
+      "reading": 5,
+      "unit": "C"
+    },
+    {
+      "probe": "TP-2",
+      "sequence": 1,
+      "observed": 80,
+      "arrived": 82,
+      "calibration": 1,
+      "reading": 4.4,
+      "unit": "C"
+    },
+    {
+      "probe": "DR-1",
+      "sequence": 1,
+      "observed": 83,
+      "arrived": 83,
+      "calibration": 1,
+      "reading": 4,
+      "unit": "count"
+    }
+  ],
+  "fields": [
+    {
+      "metric": "temperature",
+      "alias": "temp_f",
+      "unit": "F",
+      "max_age": 15
+    },
+    {
+      "metric": "door_count",
+      "alias": "door_events",
+      "unit": "count",
+      "max_age": 15,
+      "fallback": 6
+    }
+  ],
+  "modern": [
+    {
+      "metric": "temperature",
+      "alias": "cold_c",
+      "unit": "C",
+      "max_age": 12
+    },
+    {
+      "metric": "door_count",
+      "alias": "door_count",
+      "unit": "count",
+      "max_age": 10,
+      "fallback": 6
+    },
+    {
+      "metric": "humidity",
+      "alias": "humidity_pct",
+      "unit": "percent",
+      "max_age": 8,
+      "fallback": 80
+    }
+  ],
+  "bad": {
+    "probe": "TP-1",
+    "sequence": 3,
+    "observed": 85,
+    "arrived": 85,
+    "calibration": 1,
+    "reading": 4,
+    "unit": "percent"
+  },
+  "sample": {
+    "lane": "CHILL-5",
+    "at": 84
+  }
+}
