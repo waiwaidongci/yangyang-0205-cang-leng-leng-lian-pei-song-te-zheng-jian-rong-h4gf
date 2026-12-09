@@ -1,5 +1,5 @@
 "仓冷 · 冷链配送特征兼容操作入口。"
-from domain import fleet, telemetry, contracts, projection, loadrisk
+from domain import fleet, telemetry, contracts, projection, loadrisk, gate
 
 ALL = ("viewer", "operator", "admin")
 TEAM = ("operator", "admin")
@@ -33,6 +33,52 @@ OPERATIONS = {
     'confirm-loading': (loadrisk.confirm, ADMIN),
     'loading-register': (loadrisk.register, TEAM),
     'explain-loading': (loadrisk.explain, TEAM),
+    # 仓口复核装车建议：车辆待办、合温推荐、班次额度认领与签核追溯。
+    'gate-open-shift': (gate.open_shift, TEAM),
+    'gate-enqueue-vehicle': (gate.add_task, TEAM),
+    'gate-add-vehicle': (gate.add_task, TEAM),
+    'gate-create-task': (gate.add_task, TEAM),
+    'gate-add-reading': (gate.add_reading, TEAM),
+    'gate-report-reading': (gate.add_reading, TEAM),
+    'gate-inbox': (gate.inbox, TEAM),
+    'gate-review-inbox': (gate.inbox, TEAM),
+    'gate-todos': (gate.inbox, TEAM),
+    'gate-recommend': (gate.recommend, TEAM),
+    'gate-advice': (gate.recommend, TEAM),
+    'next-claimable-vehicle': (gate.next_claimable, TEAM),
+    'gate-next-claimable': (gate.next_claimable, TEAM),
+    'gate-next': (gate.next_claimable, TEAM),
+    'gate-claim': (gate.claim, TEAM),
+    'claim-gate-vehicle': (gate.claim, TEAM),
+    'gate-claim-next': (gate.claim_next, TEAM),
+    'claim-next-vehicle': (gate.claim_next, TEAM),
+    'gate-confirm': (gate.confirm, ADMIN),
+    'gate-sign': (gate.confirm, ADMIN),
+    'confirm-gate-loading': (gate.confirm, ADMIN),
+    'gate-detail': (gate.detail, TEAM),
+    'gate-ticket': (gate.detail, TEAM),
+    'gate-register': (gate.register, TEAM),
+    'gate-explain': (gate.explain, TEAM),
+    'gate-recheck': (gate.recheck, TEAM),
+    'gate-refresh': (gate.recheck, TEAM),
+    'gate-stop': (gate.stop, TEAM),
+    # 场景词汇的等价指令名。
+    'gate-shift': (gate.open_shift, TEAM),
+    'gate-loading-advice': (gate.recommend, TEAM),
+    'gate-review-advice': (gate.inbox, TEAM),
+    'gate-queue': (gate.inbox, TEAM),
+    'gate-pending': (gate.inbox, TEAM),
+    'gate-next-vehicle': (gate.next_claimable, TEAM),
+    'claimable-vehicle': (gate.next_claimable, TEAM),
+    'gate-vehicle-next': (gate.next_claimable, TEAM),
+    'claim-vehicle': (gate.claim, TEAM),
+    'gate-take-next': (gate.claim_next, TEAM),
+    'gate-sign-loading': (gate.confirm, ADMIN),
+    'gate-order': (gate.detail, TEAM),
+    'gate-review-loading': (gate.inbox, TEAM),
+    'gate-loading-review': (gate.inbox, TEAM),
+    'warehouse-gate-advice': (gate.recommend, TEAM),
+    'loading-gate-advice': (gate.recommend, TEAM),
 }
 
 NO_REPLAY = frozenset({
@@ -51,3 +97,20 @@ NO_REPLAY = frozenset({
     'loading-register',
     'explain-loading',
 })
+
+# 仓口队列随现场读数变化，所有入口都按当前状态重新核验，不缓存请求结果。
+NO_REPLAY_GATE = frozenset({
+    'gate-open-shift', 'gate-enqueue-vehicle', 'gate-add-vehicle', 'gate-create-task',
+    'gate-add-reading', 'gate-report-reading', 'gate-inbox', 'gate-review-inbox',
+    'gate-todos', 'gate-recommend', 'gate-advice', 'next-claimable-vehicle',
+    'gate-next-claimable', 'gate-next', 'gate-claim', 'claim-gate-vehicle',
+    'gate-claim-next', 'claim-next-vehicle', 'gate-confirm', 'gate-sign',
+    'confirm-gate-loading', 'gate-detail', 'gate-ticket', 'gate-register',
+    'gate-explain', 'gate-recheck', 'gate-refresh', 'gate-stop',
+    'gate-shift', 'gate-loading-advice', 'gate-review-advice', 'gate-queue',
+    'gate-pending', 'gate-next-vehicle', 'claim-vehicle', 'gate-sign-loading',
+    'gate-order', 'claimable-vehicle', 'gate-vehicle-next', 'gate-take-next',
+    'gate-review-loading', 'gate-loading-review', 'warehouse-gate-advice',
+    'loading-gate-advice',
+})
+NO_REPLAY = NO_REPLAY | NO_REPLAY_GATE

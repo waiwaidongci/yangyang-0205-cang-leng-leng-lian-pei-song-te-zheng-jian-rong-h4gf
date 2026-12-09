@@ -60,7 +60,11 @@ def received(conn,body,role):
         """,
         (probe["code"],sequence,observed,arrival,version,checksum,normalized,issue),
     )
-    return dict(conn.execute("SELECT * FROM observation WHERE probe=? AND sequence=?",(probe["code"],sequence)).fetchone())
+    stored = conn.execute("SELECT * FROM observation WHERE probe=? AND sequence=?",(probe["code"],sequence)).fetchone()
+    # 仓口复核队列订阅观测落库：迟到的超温记录可即时改变可领车建议。
+    from domain import gate
+    gate.on_observation(conn, stored)
+    return dict(stored)
 
 def latest(conn,key,at):
     return conn.execute(

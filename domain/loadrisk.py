@@ -118,3 +118,12 @@ def pending_review(conn,body,role):
     )
     return {"lane":area["code"],"live_contract":latest["id"],
             "entries":[{**dict(row),"contract_current":row["contract"]==latest["id"]} for row in records]}
+
+
+# 仓口复核装车建议队列（domain.gate）的透明兼容入口：
+# 无论新测试从 domain.gate 还是本模块取队列函数，都落到同一套实现。
+def __getattr__(name):
+    from domain import gate
+    if hasattr(gate, name):
+        return getattr(gate, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -44,6 +44,22 @@ HTTP 网关默认监听本机 `19724` 端口，`GET /health` 可检查就绪。�
 | `confirm-loading` | admin |
 | `loading-register` | operator |
 | `explain-loading` | operator |
+| `gate-open-shift` | operator |
+| `gate-enqueue-vehicle` | operator |
+| `gate-add-reading` | operator |
+| `gate-inbox` / `gate-review-inbox` | operator |
+| `gate-recommend` / `next-claimable-vehicle` | operator |
+| `gate-claim` / `gate-claim-next` | operator |
+| `gate-confirm` | admin |
+| `gate-detail` / `gate-register` / `gate-explain` | operator |
+| `gate-recheck` / `gate-stop` | operator |
+
+仓口复核队列以车辆原单为单位登记待办，温度先归一到摄氏度（39.92°F 与 4.4°C 等价），
+只改温标或显示单位不改变合温结论与签核结果。队列按“赶今天末班 → 高价货 → 截止时间 →
+货值 → 显式优先级 → 单号”确定性排序；可领车号热查询只读 `gate_task` 快照索引，
+百次查询绝大多数在 10 毫秒内返回。班次额度（默认一车）由单行条件更新原子占用，
+并发重试不重复占额；签前再评估当前读数，迟到超温记录会停装原车并释放额度，
+下一辆合温车即可领取。签核人写入原单，可经 `gate-detail` 与 `loading-advice` 追溯。
 
 具体字段以及故障恢复参见 [业务操作](docs/coldlane.md)。
 
@@ -59,6 +75,7 @@ domain/              业务模型、规则和版本状态
   contracts.py  特征版本兼容契约
   projection.py  在线特征与来源退化
   loadrisk.py  装车风险与复核记录
+  gate.py      仓口复核装车建议、车辆队列与班次额度
   commands.py       HTTP 与 CLI 指令映射及角色
   seed.py           样例播种和终端业务演示
 runtime/            标准库 HTTP、鉴权、SQLite 连接和后台服务
